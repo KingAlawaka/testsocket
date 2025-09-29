@@ -2,6 +2,18 @@ import websocket
 import json
 from smartqc import JWT
 
+POST_URL = 'http://0.0.0.0:8001/submit'  # Change this to your target URL
+TOOL_NAME = 'tool_data_generator'  # Change as needed
+
+def send_payload(payload):
+    data = {
+        "tool_name": TOOL_NAME,
+        "time_stamp": datetime.utcnow().isoformat(),
+        "payload": payload
+    }
+    response = requests.post(POST_URL, json=data)
+    return {"status": response.status_code, "response": response.text}
+
 def on_close(ws, close_status_code, close_msg):
 	print(f"Connection closed: status={close_status_code}, msg={close_msg}")
 
@@ -29,6 +41,7 @@ def on_message(ws, message):
 			print("KeepAlive:", msg["payload"])
 		case "Success":
 			print("Success:", msg["payload"])
+			send_payload(msg["payload"])
 		case "Transaction":
 			print("Transaction:", msg["payload"])
 		case _:
